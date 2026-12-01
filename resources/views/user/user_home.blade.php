@@ -181,6 +181,18 @@
             </a>
 
 
+            @if (auth()->user()->google_id === null)
+                <a href="{{ route('auth.google') }}"
+                   class="block py-2 text-center text-xs font-semibold text-[#7a1f56] hover:underline">
+                    Vincular Google
+                </a>
+            @else
+                <p class="py-2 text-center text-xs text-[#7a1f56]">Google vinculado</p>
+            @endif
+            @error('google')
+                <p role="alert" class="text-xs text-[#8a145b]">{{ $message }}</p>
+            @enderror
+
             {{-- Botón cerrar sesión --}}
             <button
                 type="button"

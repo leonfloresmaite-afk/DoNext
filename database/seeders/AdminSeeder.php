@@ -5,19 +5,36 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@donext.com'], // <-- cambia este correo por el que quieras usar
+        $email = config('admin.email');
+        $password = config('admin.password');
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !is_string($password)
+            || strlen($password) < 12) {
+            throw new RuntimeException(
+                'Configura ADMIN_EMAIL y ADMIN_PASSWORD con al menos 12 caracteres de contraseña.'
+            );
+        }
+
+        $admin = User::firstOrCreate(
+            ['email' => $email],
             [
                 'name' => 'Administrador',
-                'password' => Hash::make('Admin1234'), // <-- cambia esta contraseña
+                'password' => Hash::make($password),
                 'rol' => 'admin',
-                'email_verified_at' => now(), // para que no le pida verificar correo
             ]
         );
+
+        if ($admin->rol !== 'admin') {
+            throw new RuntimeException(
+                'Ese correo ya pertenece a un usuario normal. Usa un correo reservado para el administrador.'
+            );
+        }
     }
 }
